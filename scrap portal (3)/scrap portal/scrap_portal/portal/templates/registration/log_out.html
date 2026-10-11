@@ -1,0 +1,11 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <h2 class="mb-4">You Are Logged Out</h2>
+            <p>Thank you for using Scrap Portal. You have been successfully logged out.</p>
+            <a href="{% url 'login' %}" class="btn btn-primary">Login Again</a>
+            <a href="{% url 'home' %}" class="btn btn-secondary mt-2">Back to Home</a>
+        </div>
+    </div>
+{% endblock %}

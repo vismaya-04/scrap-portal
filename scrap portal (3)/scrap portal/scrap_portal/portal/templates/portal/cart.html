@@ -1,0 +1,49 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block content %}
+    <div class="container mt-4">
+        <h2>Your Cart</h2>
+        {% if cart.items.all %}
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart.items.all %}
+                        <tr>
+                            <td>
+                                {% if item.product.images.all %}
+                                    <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product.name }}" style="width: 100px; height: 100px; object-fit: cover;" onerror="this.src='https://via.placeholder.com/100';">
+                                {% else %}
+                                    <img src="https://via.placeholder.com/100" alt="No Image" style="width: 100px; height: 100px;">
+                                {% endif %}
+                            </td>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.product.price|floatformat:2 }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ item.item_total|floatformat:2 }}</td>
+                            <td>
+                                <a href="{% url 'remove_from_cart' item.id %}" class="btn btn-danger btn-sm">Remove</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="text-end">
+                <h4>Total: {{ total|floatformat:2 }}</h4>
+                <a href="{% url 'checkout' %}" class="btn btn-success">Proceed to Checkout</a>
+            </div>
+        {% else %}
+            <p class="text-muted">Your cart is empty.</p>
+            <a href="{% url 'home' %}" class="btn btn-primary">Continue Shopping</a>
+        {% endif %}
+    </div>
+{% endblock %}

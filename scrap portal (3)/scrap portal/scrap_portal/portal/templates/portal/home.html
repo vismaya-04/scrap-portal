@@ -1,0 +1,119 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block content %}
+    <!-- Hero Banner (Carousel) -->
+    <div id="heroCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="{% static 'images/banner1.jpg' %}" class="d-block w-100" alt="Banner 1" style="height: 300px; object-fit: cover;">
+                <div class="carousel-caption d-none d-md-block">
+                    <h5>Welcome to Scrap Portal</h5>
+                    <p>Buy and Sell Scrap Items Easily!</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="{% static 'images/banner2.jpeg' %}" class="d-block w-100" alt="Banner 2" style="height: 300px; object-fit: cover;">
+                <div class="carousel-caption d-none d-md-block">
+                    <h5>Exclusive Deals</h5>
+                    <p>Check out our latest offers!</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="{% static 'images/banner3.jpeg' %}" class="d-block w-100" alt="Banner 2" style="height: 300px; object-fit: cover;">
+                <div class="carousel-caption d-none d-md-block">
+                    <h5>Exclusive Deals</h5>
+                    <p>Check out our latest offers!</p>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+
+    <!-- Search Results or Category Sections -->
+    <div class="container">
+        {% if query %}
+            <h3 class="mb-4">Search Results for "{{ query }}"</h3>
+            {% if products %}
+                <div class="row row-cols-1 row-cols-md-3 g-4">
+                    {% for product in products %}
+                        <div class="col">
+                            <div class="card product-card h-100">
+                                {% if product.images.all %}
+                                    <img src="{{ product.images.first.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;" onerror="this.src='https://via.placeholder.com/200';">
+                                {% else %}
+                                    <img src="https://via.placeholder.com/200" class="card-img-top" alt="No Image">
+                                {% endif %}
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ product.name }}</h5>
+                                    <p class="card-text text-muted">{{ product.description|truncatewords:10 }}</p>
+                                    <p class="card-text"><strong>Price:</strong> {{ product.price|floatformat:2 }}</p>
+                                    <p class="card-text"><strong>Available:</strong> {{ product.quantity }}</p>
+                                    <div class="d-flex justify-content-between">
+                                        <a href="{% url 'product_detail' product.id %}" class="btn btn-primary btn-sm">View</a>
+                                        {% if user.is_authenticated and product.seller != user and product.quantity > 0 %}
+                                            <a href="{% url 'add_to_cart' product.id %}" class="btn btn-success btn-sm">Add to Cart</a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted">No products found for "{{ query }}".</p>
+            {% endif %}
+        {% else %}
+            <!-- Default Category Sections -->
+            {% for category, products in categorized_products.items %}
+                <div class="mb-5">
+                    <h3 class="mb-3">{{ category }}</h3>
+                    <div class="row row-cols-1 row-cols-md-3 g-4">
+                        {% for product in products %}
+                            <div class="col">
+                                <div class="card product-card h-100">
+                                    {% if product.images.all %}
+                                        <img src="{{ product.images.first.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;" onerror="this.src='https://via.placeholder.com/200';">
+                                    {% else %}
+                                        <img src="https://via.placeholder.com/200" class="card-img-top" alt="No Image">
+                                    {% endif %}
+                                    <div class="card-body">
+                                        <h5 class="card-title">{{ product.name }}</h5>
+                                        <p class="card-text text-muted">{{ product.description|truncatewords:10 }}</p>
+                                        <p class="card-text"><strong>Price:</strong> {{ product.price|floatformat:2 }}</p>
+                                        <p class="card-text"><strong>Available:</strong> {{ product.quantity }}</p>
+                                        <div class="d-flex justify-content-between">
+                                            <a href="{% url 'product_detail' product.id %}" class="btn btn-primary btn-sm">View</a>
+                                            {% if user.is_authenticated and product.seller != user and product.quantity > 0 %}
+                                                <a href="{% url 'add_to_cart' product.id %}" class="btn btn-success btn-sm">Add to Cart</a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="col">
+                                <p class="text-muted">No {{ category }} products available.</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .product-card { transition: transform 0.2s; }
+        .product-card:hover { transform: scale(1.05); }
+        .carousel-caption { background: rgba(0, 0, 0, 0.5); padding: 10px; border-radius: 5px; }
+    </style>
+{% endblock %}

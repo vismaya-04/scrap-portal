@@ -1,0 +1,31 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+    <h2 class="mb-4">Checkout</h2>
+    {% if cart.items.all %}
+        <div class="row">
+            {% for item in cart.items.all %}
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        {% if item.product.images.all %}
+                            <img src="{{ item.product.images.first.image.url }}" class="card-img-top" alt="{{ item.product.name }}" style="height: 200px; object-fit: cover;" onerror="this.src='https://via.placeholder.com/200';">
+                        {% else %}
+                            <img src="https://via.placeholder.com/200" class="card-img-top" alt="No Image">
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ item.product.name }}</h5>
+                            <p><strong>Price:</strong> ${{ item.product.price|floatformat:2 }}</p>
+                            <p><strong>Quantity:</strong> {{ item.quantity }}</p>
+                            
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <form method="post" class="text-center">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">Complete Purchase</button>
+        </form>
+    {% else %}
+        <p class="text-muted">Your cart is empty.</p>
+    {% endif %}
+{% endblock %}
